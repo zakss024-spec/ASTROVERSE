@@ -303,3 +303,20 @@ html,body{background:#080d13!important}
 .scene-frame .space-canvas:active{cursor:grabbing}
 .scene-overlay{pointer-events:none}
 @media(max-width:600px){.planet-detail{font-size:13px!important}.image-unavailable{min-height:160px;padding:18px}}
+
+
+/* Google visitor sign-in gate after the intro */
+.auth-gate{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 22px;background:#080d13}
+.auth-mark{width:58px;height:58px;display:grid;place-items:center;border:1px solid #9dbbc633;border-radius:50%;color:#b5ced8;margin-bottom:28px}
+.auth-gate>.eyebrow{margin-bottom:16px}
+.auth-gate h1{margin:0;color:#e6edf2;font:500 clamp(34px,6vw,58px)/1.08 'Space Grotesk';letter-spacing:-2px}
+.auth-gate h1 em{font-style:normal;color:#b3d0d9}
+.auth-copy{max-width:440px;margin:18px auto 28px;color:#9eacb8;font-size:14px;line-height:1.9}
+.google-login-btn{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 24px;border:1px solid #d3e0e5;background:#d3e0e5;color:#101820;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.google-login-btn:hover{background:#eef4f6;border-color:#eef4f6;transform:translateY(-1px)}
+.google-login-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.auth-gate .form-state{max-width:420px;margin-top:18px}
+.auth-privacy{margin-top:30px;color:#667987;font:9px/1.8 'DM Mono';letter-spacing:.4px}
+.logout-btn{border:1px solid #ffffff24;background:transparent;color:#aebdca;padding:7px 11px;font:9px 'DM Mono';cursor:pointer}
+.logout-btn:hover{border-color:#a8c7d2;color:#e6edf2}
+@media(max-width:600px){.auth-gate h1{font-size:35px}.auth-copy{font-size:13px}.google-login-btn{width:min(100%,320px)}.logout-btn{padding:6px 8px;font-size:8px}}
