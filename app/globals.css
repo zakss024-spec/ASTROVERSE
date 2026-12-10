@@ -72,3 +72,19 @@ footer{border-top:1px solid var(--line);padding:19px 4.5%;display:flex;justify-c
 @media(max-width:1050px){.sidebar{width:220px}.main-area{margin-left:220px}.hero h1{font-size:56px}.hero-visual{height:340px}.planet-profile{grid-template-columns:1fr}.scene-frame{height:400px}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);transition:transform .25s;width:275px;box-shadow:20px 0 55px #000b}.sidebar.open{transform:translateX(0)}.mobile-close{display:block;margin-left:auto;border:0;background:transparent;color:#9fb2c6}.main-area{margin-left:0}.topbar{height:59px;padding:0 17px}.mobile-menu{display:block;border:0;background:none;color:#a5bacd;padding:4px;margin-right:10px}.breadcrumb{font-size:8px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status-text{display:none}.top-actions{margin-left:12px}.top-mark{width:27px;height:27px}.content{padding:27px 18px 40px}.hero{grid-template-columns:1fr;padding-top:25px;min-height:0}.hero-visual{height:280px;grid-row:1}.hero-earth{width:190px}.orbit-one{width:300px;height:105px}.orbit-two{width:265px;height:90px}.hero-copy{padding-bottom:25px}.hero h1{font-size:48px;letter-spacing:-2.5px}.hero-copy>p{font-size:12px}.hero-meta{gap:12px}.feature-grid{grid-template-columns:1fr}.feature-tile{min-height:170px}.section-heading{margin-top:30px}.section-heading h2{font-size:22px}.planet-row button{flex:1 0 38%}.source-note{grid-template-columns:1fr;gap:7px;margin-top:30px}.page-content{padding-top:35px}.page-title{font-size:43px}.lesson-grid{grid-template-columns:1fr}.scene-frame{height:330px}.scene-overlay{font-size:7px;gap:15px}.scene-overlay span:last-child{max-width:55%;text-align:right}.planet-profile{gap:16px}.planet-facts{grid-template-columns:1fr 1fr}.timeline-item{grid-template-columns:52px 14px 1fr;gap:10px;min-height:155px}.timeline-item:not(:last-child):after{left:69px}.timeline-year{font-size:10px}.timeline-copy{padding-left:2px}.timeline-copy h3{font-size:17px}.archive-item{grid-template-columns:30px 1fr 24px;gap:10px;padding:18px 0}.archive-item h3{font-size:15px}.feedback-form{padding:17px}.rating-summary{padding:17px}.rating-summary strong{font-size:36px}.intro-orbit{width:155px;height:155px;top:calc(50% - 155px)}.intro-core{top:calc(50% - 93px)}.intro-screen h1{font-size:29px}.intro-sub{font-size:11px}footer{padding:17px 18px;flex-wrap:wrap;font-size:7px}footer span:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Lenis + GSAP motion system */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+html.lenis body{overscroll-behavior-y:contain}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
+html.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+html.lenis.lenis-stopped{overflow:hidden}
+.page-wrap{will-change:opacity,transform;transform-origin:50% 0}
+.reveal{will-change:transform,opacity}
+button,a{ -webkit-tap-highlight-color:transparent }
+@media(prefers-reduced-motion:reduce){
+ html.lenis,html.lenis body{scroll-behavior:auto!important}
+ .page-wrap,.reveal{will-change:auto}
+}
