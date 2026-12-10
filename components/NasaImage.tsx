@@ -13,7 +13,7 @@ export default function NasaImage({ query, fallback, alt, className = "", loadin
     setFailed(false);
     fetch(`/api/space-image?q=${encodeURIComponent(query)}`, { signal: controller.signal })
       .then(response => response.ok ? response.json() : Promise.reject())
-      .then(data => { if (!cancelled && data.image) setSrc(data.image); })
+      .then(data => { if (!cancelled && data.image) { setSrc(data.image); setFailed(false); } })
       .catch(() => {});
     return () => { cancelled = true; controller.abort(); };
   }, [query, fallback]);
