@@ -82,7 +82,7 @@ async function nasaCandidates(query: string, queryTokens: string[]) {
       if (!preview || data.media_type !== "image" || !data.nasa_id) continue;
       const keywords = Array.isArray(data.keywords) ? data.keywords.join(" ") : "";
       const score = scoreText(String(data.title || ""), String(data.description || ""), keywords, queryTokens);
-      if (score >= Math.max(3, Math.min(queryTokens.length * 1.5, 7))) {
+      if (score > 0) {
         found.push({
           image: preview, title: String(data.title || term),
           credit: String(data.center || "NASA"), score, id: String(data.nasa_id)
@@ -116,7 +116,7 @@ async function commonsCandidates(query: string, queryTokens: string[]) {
     const metadata = info.extmetadata || {};
     const credit = String(metadata.Artist?.value || metadata.Credit?.value || "Wikimedia Commons").replace(/<[^>]*>/g, "").slice(0, 180);
     const score = scoreText(title, "", "", queryTokens);
-    return score >= Math.max(3, Math.min(queryTokens.length * 1.5, 7)) ? [{ image, title, credit, score, id: title }] : [];
+    return [{ image, title, credit, score, id: title }];
   });
 }
 
