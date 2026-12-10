@@ -191,3 +191,30 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .intro-credit{font:8px 'DM Mono',monospace;letter-spacing:4px;color:#607e94;margin-top:20px}
 @media(max-width:600px){.intro-earth-scene{height:32vh;min-height:180px;margin-bottom:18px}.intro-earth-globe{width:clamp(145px,48vw,205px)}.intro-overline{font-size:8px}.intro-screen h1{font-size:clamp(26px,8vw,36px)}.intro-sub{font-size:8px;letter-spacing:.7px}}
 @media(prefers-reduced-motion:reduce){.intro-earth-globe,.intro-progress i{animation:none!important}.intro-progress i{width:100%}}
+
+
+/* Expanded learning room */
+.learn-progress-note{display:flex;align-items:center;gap:12px;margin:24px 0 18px;padding:15px 0;border-top:1px solid rgba(180,205,225,.16);border-bottom:1px solid rgba(180,205,225,.16);color:var(--muted,#9aa8b8);font-size:13px}
+.learn-progress-note svg{flex:none;color:#8dc8e8}
+.learn-progress-note b{color:#e8f0f7;font-weight:600}
+.lesson-reading{max-width:900px;margin:28px auto 0}
+.lesson-reading-head{padding:22px 0 30px;border-bottom:1px solid rgba(180,205,225,.16)}
+.lesson-reading-head h2{max-width:820px;margin:14px 0 16px;font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.045em}
+.lesson-lead{max-width:780px;color:#c0ccd8;font-size:17px;line-height:1.85}
+.lesson-cover{margin-top:26px}
+.lesson-cover img{display:block;width:100%;max-height:480px;object-fit:cover;border-radius:10px;background:#101923}
+.lesson-cover small{display:block;margin-top:9px;color:#8795a5;font-size:11px;letter-spacing:.04em}
+.lesson-body{max-width:780px;margin:0 auto}
+.lesson-chapter{padding:34px 0;border-bottom:1px solid rgba(180,205,225,.13)}
+.lesson-chapter h3,.lesson-takeaways h3,.lesson-glossary h3{margin:0 0 14px;color:#edf4fa;font-size:clamp(20px,3vw,27px);letter-spacing:-.025em}
+.lesson-chapter p{margin:0;color:#c0ccd8;font-size:15px;line-height:1.95}
+.lesson-chapter figure{margin:22px 0 0}
+.lesson-chapter figure img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:9px;background:#101923}
+.lesson-chapter figcaption{margin-top:8px;color:#8291a2;font-size:11px;line-height:1.6}
+.lesson-takeaways,.lesson-glossary{max-width:780px;margin:30px auto;padding:24px;border:1px solid rgba(180,205,225,.16);border-radius:10px;background:rgba(12,23,35,.52)}
+.lesson-takeaways ul{margin:0;padding-left:20px;color:#c0ccd8;line-height:1.9}
+.lesson-glossary>div{display:grid;grid-template-columns:minmax(110px, .35fr) 1fr;gap:16px;padding:12px 0;border-top:1px solid rgba(180,205,225,.12)}
+.lesson-glossary>div b{color:#e5eef7;font-size:13px}
+.lesson-glossary>div p{margin:0;color:#aebdcb;font-size:13px;line-height:1.7}
+.lesson-navigation{display:flex;justify-content:space-between;gap:12px;max-width:780px;margin:28px auto 8px}
+@media(max-width:600px){.learn-progress-note{align-items:flex-start;font-size:12px}.lesson-reading-head{padding-top:16px}.lesson-lead{font-size:15px}.lesson-chapter{padding:26px 0}.lesson-chapter p{font-size:14px;line-height:1.85}.lesson-takeaways,.lesson-glossary{padding:18px}.lesson-glossary>div{grid-template-columns:1fr;gap:4px}.lesson-navigation{flex-direction:column}.lesson-navigation button{width:100%;justify-content:center}}
