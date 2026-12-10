@@ -54,7 +54,8 @@ export default function Home() {
  const [loading,setLoading]=useState(true);
  const [mobile,setMobile]=useState(false);
  const [search,setSearch]=useState("");
- const [lesson,setLesson]=useState<number|null>(null);\n const [detailPanel,setDetailPanel]=useState<{title:string;tag:string;body:string;reading:string;url:string}|null>(null);
+ const [lesson,setLesson]=useState<number|null>(null);
+ const [detailPanel,setDetailPanel]=useState<{title:string;tag:string;body:string;reading:string;url:string}|null>(null);
  const [report,setReport]=useState({category:"Bug",title:"",description:"",contact:""});
  const [reportState,setReportState]=useState("");
  const [stars,setStars]=useState(0);
