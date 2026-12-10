@@ -70,7 +70,7 @@ async function nasaCandidates(query: string, queryTokens: string[]) {
     url.searchParams.set("q", term);
     url.searchParams.set("media_type", "image");
     url.searchParams.set("page_size", "40");
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+    const response = await fetch(url, { signal: AbortSignal.timeout(4500), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
     if (!response.ok) continue;
     const payload = await response.json();
     for (const item of payload.collection?.items || []) {
@@ -82,7 +82,7 @@ async function nasaCandidates(query: string, queryTokens: string[]) {
       if (!preview || data.media_type !== "image" || !data.nasa_id) continue;
       const keywords = Array.isArray(data.keywords) ? data.keywords.join(" ") : "";
       const score = scoreText(String(data.title || ""), String(data.description || ""), keywords, queryTokens);
-      if (score >= Math.max(3, queryTokens.length * 2)) {
+      if (score >= Math.max(3, Math.min(queryTokens.length * 1.5, 7))) {
         found.push({
           image: preview, title: String(data.title || term),
           credit: String(data.center || "NASA"), score, id: String(data.nasa_id)
@@ -105,7 +105,7 @@ async function commonsCandidates(query: string, queryTokens: string[]) {
   url.searchParams.set("iiurlwidth", "1400");
   url.searchParams.set("format", "json");
   url.searchParams.set("origin", "*");
-  const response = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+  const response = await fetch(url, { signal: AbortSignal.timeout(4500), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
   if (!response.ok) return [];
   const payload = await response.json();
   return Object.values(payload.query?.pages || {}).flatMap((page: any) => {
@@ -116,7 +116,7 @@ async function commonsCandidates(query: string, queryTokens: string[]) {
     const metadata = info.extmetadata || {};
     const credit = String(metadata.Artist?.value || metadata.Credit?.value || "Wikimedia Commons").replace(/<[^>]*>/g, "").slice(0, 180);
     const score = scoreText(title, "", "", queryTokens);
-    return score >= Math.max(3, queryTokens.length * 2) ? [{ image, title, credit, score, id: title }] : [];
+    return score >= Math.max(3, Math.min(queryTokens.length * 1.5, 7)) ? [{ image, title, credit, score, id: title }] : [];
   });
 }
 
