@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 const maps = [
   "2k_mercury.jpg", "2k_venus_surface.jpg", "2k_earth_daymap.jpg",
@@ -11,10 +12,11 @@ const base = "https://www.solarsystemscope.com/textures/download/";
 const radii = [2.0,2.8,3.7,4.7,6.2,7.6,9.0,10.4];
 const speeds = [.72,.52,.38,.29,.16,.12,.085,.06];
 
-export default function SpaceScene({ selected = 2 }: { selected?: number }) {
+export default function SpaceScene({ selected = 2, onSelect }: { selected?: number; onSelect?: (index:number)=>void }) {
   const mount = useRef<HTMLDivElement>(null);
   const selectedRef = useRef(selected);
-  useEffect(() => { selectedRef.current = selected; }, [selected]);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => { selectedRef.current = selected; onSelectRef.current = onSelect; }, [selected,onSelect]);
   useEffect(() => {
     const host = mount.current;
     if (!host) return;
@@ -30,9 +32,19 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
       camera.updateProjectionMatrix();
     };
     frameCamera();
+    const controls = new OrbitControls(camera, host);
+    controls.enableDamping = true;
+    controls.dampingFactor = .075;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 8;
+    controls.maxDistance = 48;
+    controls.maxPolarAngle = Math.PI * .49;
+    controls.target.set(0,0,0);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.domElement.style.touchAction = "none";
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -75,7 +87,10 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     let raf = 0;
     let running = true;
     const clock = new THREE.Clock();
+    let downX = 0, downY = 0, dragged = false;
+    const onPointerDown = (event: PointerEvent) => { downX=event.clientX; downY=event.clientY; dragged=false; };
     const onPointer = (event: PointerEvent) => {
+      if (Math.hypot(event.clientX-downX,event.clientY-downY)>5) dragged=true;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -83,6 +98,17 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
       const hit = ray.intersectObjects(spheres, false)[0];
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
     };
+    const onPointerUp = (event: PointerEvent) => {
+      if (dragged) return;
+      const rect=renderer.domElement.getBoundingClientRect();
+      pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+      pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+      ray.setFromCamera(pointer,camera);
+      const hit=ray.intersectObjects(spheres,false)[0];
+      if(hit) onSelectRef.current?.(hit.object.userData.index as number);
+    };
+    renderer.domElement.addEventListener("pointerdown",onPointerDown);
+    renderer.domElement.addEventListener("pointerup",onPointerUp);
     renderer.domElement.addEventListener("pointermove", onPointer);
     const resize = () => {
       frameCamera();
@@ -92,6 +118,7 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     const animate = () => {
       if (!running) return;
       raf = requestAnimationFrame(animate);
+      controls.update();
       const t = clock.getElapsedTime();
       spheres.forEach((sphere, i) => {
         const phase = i * .47;
@@ -109,7 +136,10 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     animate();
     return () => {
       running = false; cancelAnimationFrame(raf); observer.disconnect();
+      renderer.domElement.removeEventListener("pointerdown",onPointerDown);
+      renderer.domElement.removeEventListener("pointerup",onPointerUp);
       renderer.domElement.removeEventListener("pointermove", onPointer);
+      controls.dispose();
       scene.traverse(obj => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line) {
           obj.geometry.dispose();
