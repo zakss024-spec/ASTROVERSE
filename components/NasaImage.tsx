@@ -4,30 +4,35 @@ import { useEffect, useState } from "react";
 type Props = { query: string; fallback?: string; alt: string; className?: string; loading?: "eager" | "lazy" };
 
 export default function NasaImage({ query, fallback, alt, className = "", loading = "lazy" }: Props) {
-  const [src, setSrc] = useState<string | null>(fallback || null);
-  const [failed, setFailed] = useState(false);
+  const [sources, setSources] = useState<string[]>(fallback ? [fallback] : []);
+  const [sourceIndex, setSourceIndex] = useState(0);
   const [searching, setSearching] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
-    setSrc(fallback || null);
-    setFailed(false);
+    setSources(fallback ? [fallback] : []);
+    setSourceIndex(0);
     setSearching(true);
 
-    fetch(`/api/space-image?q=${encodeURIComponent(query)}&v=2`, { signal: controller.signal })
+    fetch("/api/space-image?q=" + encodeURIComponent(query) + "&v=3", {
+      signal: controller.signal,
+      cache: "no-store"
+    })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("Image search failed")))
       .then(data => {
         if (cancelled) return;
-        if (data.image) {
-          setSrc(data.image);
-          setFailed(false);
-        } else if (!fallback) {
-          setFailed(true);
+        const remote = Array.isArray(data.images)
+          ? data.images.map((item: { image?: string }) => item.image).filter((url: unknown): url is string => typeof url === "string" && /^https:\/\//i.test(url))
+          : [];
+        const combined = [...new Set([...remote, ...(fallback ? [fallback] : [])])];
+        if (combined.length) {
+          setSources(combined);
+          setSourceIndex(0);
         }
       })
       .catch(() => {
-        if (!cancelled && !fallback) setFailed(true);
+        // Keep the local fallback if the archive search is temporarily unavailable.
       })
       .finally(() => {
         if (!cancelled) setSearching(false);
@@ -39,22 +44,20 @@ export default function NasaImage({ query, fallback, alt, className = "", loadin
     };
   }, [query, fallback]);
 
-  if (failed || (!src && !searching)) {
-    return <div className="image-unavailable" role="img" aria-label={alt}>
-      <span>ARSIP VISUAL</span>
-      <small>Foto belum dapat dimuat · {alt}</small>
-    </div>;
-  }
-
+  const src = sources[sourceIndex];
   if (!src) {
-    return <div className={`image-unavailable ${className}`} role="status" aria-label={`Memuat foto: ${alt}`}>
-      <span>MEMUAT FOTO</span>
-      <small>{alt}</small>
+    return <div className={"image-unavailable " + className} role={searching ? "status" : "img"} aria-label={alt}>
+      <span>{searching ? "MEMUAT FOTO" : "ARSIP VISUAL"}</span>
+      <small>{searching ? alt : "Foto belum tersedia · " + alt}</small>
     </div>;
   }
 
-  return <img className={className} src={src} alt={alt} loading={loading} onError={() => {
-    if (fallback && src !== fallback) setSrc(fallback);
-    else setFailed(true);
-  }} />;
+  return <img
+    className={className}
+    src={src}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+    onError={() => setSourceIndex(index => index + 1)}
+  />;
 }
