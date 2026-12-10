@@ -1,21 +1,25 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-function authorized(request: NextRequest) {
-  const secret = process.env.ASTROVERSE_ADMIN_SECRET;
-  const value = request.cookies.get("astroverse_dev")?.value;
-  if (!secret || !value) return false;
-  const split = value.lastIndexOf(".");
-  if (split < 1) return false;
-  const token = value.slice(0,split); const supplied = Buffer.from(value.slice(split+1));
-  const expected = Buffer.from(createHmac("sha256",secret).update(token).digest("hex"));
-  const expiry = Number(token.split(":").at(-1));
-  return supplied.length === expected.length && timingSafeEqual(supplied,expected) && token.startsWith("astroverse-dev:") && expiry > Math.floor(Date.now()/1000);
+
+async function authorized() {
+  const allowedEmail = process.env.ASTROVERSE_DEVELOPER_EMAIL?.trim().toLowerCase();
+  if (!allowedEmail) return false;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: { user }, error } = await supabase.auth.getUser();
+    return !error && Boolean(
+      user &&
+      user.email?.toLowerCase() === allowedEmail &&
+      user.email_confirmed_at &&
+      user.app_metadata?.provider === "google"
+    );
+  } catch { return false; }
 }
 
-export async function GET(request: NextRequest) {
-  if (!authorized(request)) return NextResponse.json({ error: "Akses ditolak." }, { status: 401 });
+export async function GET(_request: NextRequest) {
+  if (!(await authorized())) return NextResponse.json({ error: "Akses ditolak. Login dengan akun Google Developer." }, { status: 401 });
   const url = process.env.SUPABASE_URL; const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ error: "Database belum dikonfigurasi." }, { status: 503 });
   const response = await fetch(`${url}/rest/v1/bug_reports?select=id,category,title,description,page,contact,status,created_at&order=created_at.desc&limit=100`, {
@@ -26,7 +30,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!authorized(request)) return NextResponse.json({ error: "Akses ditolak." }, { status: 401 });
+  if (!(await authorized())) return NextResponse.json({ error: "Akses ditolak. Login dengan akun Google Developer." }, { status: 401 });
   const url = process.env.SUPABASE_URL; const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ error: "Database belum dikonfigurasi." }, { status: 503 });
   try {
