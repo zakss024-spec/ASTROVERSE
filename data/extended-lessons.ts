@@ -1,4 +1,10 @@
-export const additionalLessons = [
+type AdditionalLesson = {
+  tag:string; title:string; desc:string; time:string; level:string; intro:string;
+  image:string; imageAlt:string; credit:string;
+  sections:{heading:string;body:string;image?:string;alt?:string}[];
+  takeaways:string[]; glossary:[string,string][];
+};
+export const additionalLessons: AdditionalLesson[] = [
 {
 tag:"BULAN & GEOLOGI",title:"Bulan: dunia batuan yang menyimpan sejarah",desc:"Pelajari kawah, dataran basalt, pegunungan, bagian dalam Bulan, dan sampel Apollo.",time:"28 menit",level:"Pemula",
 intro:"Bulan adalah satelit alami Bumi dan satu-satunya dunia selain Bumi yang pernah dikunjungi manusia. Permukaannya menyimpan rekaman tumbukan selama miliaran tahun. Karena tidak memiliki atmosfer tebal dan air hujan seperti Bumi, banyak bentuk permukaan purba tetap terawetkan.",
