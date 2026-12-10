@@ -19,11 +19,18 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     const host = mount.current;
     if (!host) return;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#030711");
-    const camera = new THREE.PerspectiveCamera(43, host.clientWidth / Math.max(host.clientHeight, 1), 0.1, 300);
-    camera.position.set(0, 10, 24);
-    camera.lookAt(0,0,0);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    scene.background = null;
+    const camera = new THREE.PerspectiveCamera(38, host.clientWidth / Math.max(host.clientHeight, 1), 0.1, 300);
+    const frameCamera = () => {
+      const aspect = host.clientWidth / Math.max(host.clientHeight, 1);
+      camera.aspect = aspect;
+      const distance = Math.max(16, 8.8 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(aspect, .85)));
+      camera.position.set(0, distance * .24, distance);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+    };
+    frameCamera();
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -36,17 +43,6 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     sunLight.position.set(0,0,0); scene.add(sunLight);
     const fill = new THREE.DirectionalLight(0x8ebdff, 0.32);
     fill.position.set(4, 8, 10); scene.add(fill);
-
-    const starGeo = new THREE.BufferGeometry();
-    const starPositions = new Float32Array(1700 * 3);
-    for (let i = 0; i < 1700; i++) {
-      starPositions[i*3] = (Math.random() - .5) * 100;
-      starPositions[i*3+1] = (Math.random() - .5) * 70;
-      starPositions[i*3+2] = (Math.random() - .5) * 90 - 20;
-    }
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xc9e4ff, size: 0.095, transparent: true, opacity: .82 }));
-    scene.add(stars);
 
     const loader = new THREE.TextureLoader();
     const sun = new THREE.Mesh(new THREE.SphereGeometry(1.05, 64, 64), new THREE.MeshBasicMaterial({ color: 0xffbd65 }));
@@ -69,19 +65,11 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
         texture.colorSpace = THREE.SRGBColorSpace;
         mesh.material = new THREE.MeshStandardMaterial({ map: texture, roughness: i===1 ? .62 : .96, metalness: 0 });
       }, undefined, () => {});
-      const points: THREE.Vector3[] = [];
-      for (let n=0;n<=180;n++) { const a=n/180*Math.PI*2; points.push(new THREE.Vector3(Math.cos(a)*radii[i], 0, Math.sin(a)*radii[i]*.34)); }
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: 0x7191b8, transparent: true, opacity: .17 }));
-      scene.add(line);
       if (i === 5) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(.72,1.12,112), new THREE.MeshBasicMaterial({ color: 0xb9a47d, side: THREE.DoubleSide, transparent: true, opacity: .72 }));
         ring.rotation.x = Math.PI / 2.35; mesh.add(ring); mesh.userData.ring=ring;
       }
     });
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(.075,32,24),new THREE.MeshStandardMaterial({color:0xb9b8b2,roughness:1}));
-    scene.add(moon);
-    loader.load(base+"2k_moon.jpg",texture=>{texture.colorSpace=THREE.SRGBColorSpace;moon.material=new THREE.MeshStandardMaterial({map:texture,roughness:1});},undefined,()=>{});
-
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let raf = 0;
@@ -97,8 +85,8 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
     };
     renderer.domElement.addEventListener("pointermove", onPointer);
     const resize = () => {
-      camera.aspect = host.clientWidth / Math.max(host.clientHeight,1);
-      camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth,host.clientHeight);
+      frameCamera();
+      renderer.setSize(host.clientWidth,host.clientHeight);
     };
     const observer = new ResizeObserver(resize); observer.observe(host);
     const animate = () => {
@@ -115,10 +103,7 @@ export default function SpaceScene({ selected = 2 }: { selected?: number }) {
         const scale = THREE.MathUtils.damp(sphere.scale.x,target,3.4,1/60);
         sphere.scale.setScalar(scale);
       });
-      const earth=spheres[2];
-      moon.position.set(earth.position.x+Math.cos(t*1.25)*.55,earth.position.y+.03,earth.position.z+Math.sin(t*1.25)*.55);
       sun.rotation.y += .0008;
-      stars.rotation.y = Math.sin(t * .025) * .025;
       renderer.render(scene,camera);
     };
     animate();
