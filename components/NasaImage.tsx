@@ -15,7 +15,7 @@ export default function NasaImage({ query, fallback, alt, className = "", loadin
     setFailed(false);
     setSearching(true);
 
-    fetch(`/api/space-image?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+    fetch(`/api/space-image?q=${encodeURIComponent(query)}&v=2`, { signal: controller.signal })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("Image search failed")))
       .then(data => {
         if (cancelled) return;
