@@ -150,3 +150,11 @@ button,a{ -webkit-tap-highlight-color:transparent }
  .detail-backdrop{padding:12px}
  .detail-dialog{max-height:88vh;padding:22px 19px}
 }
+
+
+/* Inline documentary imagery for the in-app history and archive reader */
+.detail-photo{margin:26px 0 0;border:1px solid #8bdcf233;background:#050b14}
+.detail-photo img{display:block;width:100%;max-height:430px;object-fit:contain;background:#02050a}
+.detail-photo figcaption{padding:10px 13px;color:#8fa7bb;font:9px/1.7 'DM Mono';letter-spacing:.2px;border-top:1px solid #8bdcf21c}
+.detail-dialog>p{white-space:pre-line}
+@media(max-width:600px){.detail-photo{margin-top:20px}.detail-photo img{max-height:300px}.detail-photo figcaption{font-size:8px}}
