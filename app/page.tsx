@@ -73,7 +73,7 @@ export default function Home() {
  useEffect(()=>{
    gsap.registerPlugin(ScrollTrigger);
    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-   const timer=window.setTimeout(()=>setLoading(false),reduceMotion?350:2100);
+   const timer=window.setTimeout(()=>setLoading(false),reduceMotion?350:3800);
    if(reduceMotion) return ()=>clearTimeout(timer);
 
    const lenis=new Lenis({
