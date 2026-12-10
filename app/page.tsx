@@ -136,6 +136,28 @@ export default function Home() {
  const filtered=useMemo(()=>lessons.filter(x=>(x.title+" "+x.desc+" "+x.tag).toLowerCase().includes(search.toLowerCase())),[search]);
 
  useEffect(()=>{
+   let active=true;
+   let supabase:any;
+   try { supabase=createSupabaseBrowserClient(); }
+   catch(error) {
+     setVisitorError(error instanceof Error?error.message:"Google login belum dikonfigurasi.");
+     setVisitorChecked(true);
+     return;
+   }
+   supabase.auth.getSession().then(({data,error}:any)=>{
+     if(!active)return;
+     setVisitor(data.session?.user||null);
+     if(error)setVisitorError("Tidak dapat memeriksa sesi Google.");
+     setVisitorChecked(true);
+   }).catch(()=>{
+     if(active){setVisitorError("Tidak dapat memeriksa sesi Google.");setVisitorChecked(true);}
+   });
+   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event:string,session:any)=>{
+     if(active)setVisitor(session?.user||null);
+   });
+   return ()=>{active=false;subscription.unsubscribe();};
+ },[]);
+ useEffect(()=>{
    gsap.registerPlugin(ScrollTrigger);
    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
    const timer=window.setTimeout(()=>setLoading(false),reduceMotion?350:3800);
@@ -206,7 +228,8 @@ export default function Home() {
  },[active]);
  async function submitReport(e:React.FormEvent){e.preventDefault();setReportState("Mengirim laporan…");try{const r=await fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...report,page:active})});const d=await r.json();setReportState(r.ok?d.message:d.error);if(r.ok)setReport({category:"Bug",title:"",description:"",contact:""});}catch{setReportState("Koneksi bermasalah. Coba lagi.");}}
  async function submitRating(e:React.FormEvent){e.preventDefault();setRatingState("Mengirim rating…");try{const r=await fetch("/api/rating",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stars,comment:ratingComment})});const d=await r.json();setRatingState(r.ok?"Terima kasih atas rating kamu!":d.error);if(r.ok){setStars(0);setRatingComment("");const s=await fetch("/api/rating").then(x=>x.json());setRatingStats(s);}}catch{setRatingState("Koneksi bermasalah. Coba lagi.");}}
- async function loginVisitor(){setVisitorError("");setVisitorBusy(true);try{const supabase=createSupabaseBrowserClient();const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:`+"`${window.location.origin}/auth/callback?next=/`"+`,queryParams:{prompt:"select_account"}}});if(error){setVisitorError(error.message);setVisitorBusy(false);}}catch(error){setVisitorError(error instanceof Error?error.message:"Google login belum dikonfigurasi.");setVisitorBusy(false);}}\n async function logoutVisitor(){try{const supabase=createSupabaseBrowserClient();await supabase.auth.signOut();setVisitor(null);}catch{setVisitorError("Tidak dapat keluar dari akun.");}}\n async function loginGoogle(){setAdminError("");try{const supabase=createSupabaseBrowserClient();const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:`${window.location.origin}/auth/callback?next=/?developer=1`,queryParams:{prompt:"select_account"}}});if(error)setAdminError(error.message);}catch(error){setAdminError(error instanceof Error?error.message:"Google login belum dikonfigurasi.");}}
+ async function loginVisitor(){setVisitorError("");setVisitorBusy(true);try{const supabase=createSupabaseBrowserClient();const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:`+"`${window.location.origin}/auth/callback?next=/`"+`,queryParams:{prompt:"select_account"}}});if(error){setVisitorError(error.message);setVisitorBusy(false);}}catch(error){setVisitorError(error instanceof Error?error.message:"Google login belum dikonfigurasi.");setVisitorBusy(false);}}
+ async function logoutVisitor(){try{const supabase=createSupabaseBrowserClient();await supabase.auth.signOut();setVisitor(null);}catch{setVisitorError("Tidak dapat keluar dari akun.");}}\n async function loginGoogle(){setAdminError("");try{const supabase=createSupabaseBrowserClient();const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:`${window.location.origin}/auth/callback?next=/?developer=1`,queryParams:{prompt:"select_account"}}});if(error)setAdminError(error.message);}catch(error){setAdminError(error instanceof Error?error.message:"Google login belum dikonfigurasi.");}}
  async function logoutGoogle(){const supabase=createSupabaseBrowserClient();await supabase.auth.signOut();setAdminLogged(false);setReports([]);setAdminError("");}
  async function loadReports(){setAdminLoading(true);const r=await fetch("/api/admin/reports");const d=await r.json();if(r.ok)setReports(d.reports||[]);else setAdminError(d.error);setAdminLoading(false);}
  async function updateReport(id:number,status:string){const r=await fetch("/api/admin/reports",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});if(r.ok)loadReports();else{const d=await r.json();setAdminError(d.error);}}
@@ -237,5 +260,6 @@ export default function Home() {
   <AnimatePresence>{detailPanel&&<motion.div className="detail-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setDetailPanel(null)}><motion.section className="detail-dialog" role="dialog" aria-modal="true" aria-label={detailPanel.title} initial={{y:24,opacity:0,scale:.98}} animate={{y:0,opacity:1,scale:1}} exit={{y:12,opacity:0,scale:.99}} transition={{duration:.28,ease:[.22,1,.36,1]}} onClick={e=>e.stopPropagation()}><div className="detail-top"><span>{detailPanel.tag}</span><button type="button" onClick={()=>setDetailPanel(null)} aria-label="Tutup panduan"><X size={19}/></button></div><h2>{detailPanel.title}</h2><p>{detailPanel.body}</p><div className="detail-reading"><small>KONTEKS & CARA MEMBACA</small><p>{detailPanel.reading}</p></div><figure className="detail-photo"><NasaImage query={detailPanel.title} fallback={detailPanel.image} alt={detailPanel.imageAlt} loading="lazy"/><figcaption>Koleksi visual NASA · Foto atau visual ilmiah ditampilkan langsung di ASTROVERSE.</figcaption></figure></motion.section></motion.div>}</AnimatePresence>
   <footer><span>© 2026 ASTROVERSE</span><span>MENJELAJAHI PENGETAHUAN LUAR ANGKASA</span><span>DEVELOPED BY ZAKSS</span></footer>
   </section>
+  </>}
  </main>;
 }
