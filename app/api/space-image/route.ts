@@ -1,115 +1,151 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
-const translations: [RegExp, string][] = [
-  [/merkurius/gi, "Mercury"], [/venus/gi, "Venus"], [/bumi/gi, "Earth"], [/mars/gi, "Mars"],
-  [/jupiter/gi, "Jupiter"], [/saturnus/gi, "Saturn"], [/uranus/gi, "Uranus"], [/neptunus/gi, "Neptune"],
-  [/bulan/gi, "Moon"], [/kawah/gi, "crater"], [/permukaan/gi, "surface"],
-  [/bintang/gi, "star"], [/galaksi|bima sakti/gi, "Milky Way galaxy"], [/matahari/gi, "Sun"],
-  [/asteroid/gi, "asteroid"], [/komet/gi, "comet"], [/rover/gi, "Mars rover"],
-  [/atmosfer/gi, "atmosphere"], [/cincin/gi, "rings"], [/es/gi, "ice"],
-  [/teleskop/gi, "space telescope"], [/nebula/gi, "nebula"], [/gerhana/gi, "eclipse"],
-  [/satelit/gi, "natural satellite"], [/orbit/gi, "orbit"], [/sungai|delta/gi, "river delta"],
-  [/vulkanik|gunung api/gi, "volcanic"], [/aurora/gi, "aurora"], [/lubang hitam/gi, "black hole"],
-  [/awan/gi, "clouds"], [/badai/gi, "storm"], [/planet/gi, "planet"]
+const phraseMap: [RegExp, string][] = [
+  [/\bmerkurius\b/gi, "Mercury"], [/\bvenus\b/gi, "Venus"], [/\bbumi\b/gi, "Earth"],
+  [/\bmars\b/gi, "Mars"], [/\bjupiter\b/gi, "Jupiter"], [/\bsaturnus\b/gi, "Saturn"],
+  [/\buranus\b/gi, "Uranus"], [/\bneptunus\b/gi, "Neptune"], [/\bbulan\b/gi, "Moon"],
+  [/\bkawah\b/gi, "crater"], [/\bpermukaan\b/gi, "surface"], [/\bbintang\b/gi, "star"],
+  [/\bbima sakti\b/gi, "Milky Way"], [/\bgalaksi\b/gi, "galaxy"], [/\bmatahari\b/gi, "Sun"],
+  [/\bkomet\b/gi, "comet"], [/\batmosfer\b/gi, "atmosphere"], [/\bcincin\b/gi, "rings"],
+  [/\bteleskop\b/gi, "telescope"], [/\bgerhana\b/gi, "eclipse"], [/\bsatelit\b/gi, "moon"],
+  [/\bgunung api\b/gi, "volcano"], [/\blubang hitam\b/gi, "black hole"], [/\bbadai\b/gi, "storm"],
+  [/\bawan\b/gi, "cloud"], [/\bdelta\b/gi, "river delta"], [/\basteroid\b/gi, "asteroid"],
+  [/\brover\b/gi, "rover"], [/\bnebula\b/gi, "nebula"], [/\bplanet\b/gi, "planet"]
 ];
 
-const stopWords = new Set(["dan","yang","dari","di","ke","pada","untuk","dengan","sebuah","dalam","bagaimana","mengenal","memahami","tentang","serta","atau","ini","itu","the","and","for","with","from","how","what","into","the"]);
+const stopWords = new Set([
+  "dan","yang","dari","di","ke","pada","untuk","dengan","sebuah","dalam","bagaimana",
+  "mengenal","memahami","tentang","serta","atau","ini","itu","the","and","for","with",
+  "from","how","what","into","image","photo","nasa","planet","system","surface","world"
+]);
 
 function normalize(value: string) {
-  let result = value.replace(/^\s*\d+[.)-]?\s*/, "");
-  for (const [pattern, replacement] of translations) result = result.replace(pattern, replacement);
-  return result.replace(/[^a-zA-Z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
+  let text = value.replace(/^\s*\d+[.)-]?\s*/, "");
+  for (const [pattern, replacement] of phraseMap) text = text.replace(pattern, replacement);
+  return text.replace(/[^a-zA-Z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function words(value: string) {
-  return normalize(value).toLowerCase().split(" ").filter(word => word.length > 2 && !stopWords.has(word));
+function tokens(value: string) {
+  return [...new Set(normalize(value).toLowerCase().split(" ").filter(w => w.length > 2 && !stopWords.has(w)))];
 }
 
-function relevanceScore(item: any, queryWords: string[]) {
-  const data = item.data?.[0] || {};
-  const title = String(data.title || "").toLowerCase();
-  const description = String(data.description || "").toLowerCase();
-  const keywords = Array.isArray(data.keywords) ? data.keywords.join(" ").toLowerCase() : "";
-  const haystack = title + " " + description + " " + keywords;
+function scoreText(title: string, description: string, keywords: string, queryTokens: string[]) {
+  const t = title.toLowerCase();
+  const d = description.toLowerCase();
+  const k = keywords.toLowerCase();
   let score = 0;
-  for (const word of queryWords) {
-    if (title.includes(word)) score += 5;
-    else if (keywords.includes(word)) score += 3;
-    else if (description.includes(word)) score += 1;
+  for (const word of queryTokens) {
+    if (t.includes(word)) score += 7;
+    else if (k.includes(word)) score += 4;
+    else if (d.includes(word)) score += 1;
   }
-  if (/artist.?s concept|illustration|infographic|poster|diagram/i.test(title)) score -= 4;
-  if (/earth|moon|mars|jupiter|saturn|venus|mercury|uranus|neptune|nebula|galaxy|asteroid|comet|sun/i.test(haystack)) score += 1;
+  if (/artist.?s concept|illustration|infographic|poster|diagram|logo/i.test(title)) score -= 8;
   return score;
 }
 
-export async function GET(request: NextRequest) {
-  const original = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 160);
-  if (!original) return NextResponse.json({ image: null }, { status: 400 });
+function hash(value: string) {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 
+function json(data: unknown, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" }
+  });
+}
+
+async function nasaCandidates(query: string, queryTokens: string[]) {
+  const searches = [...new Set([
+    query,
+    queryTokens.slice(0, 3).join(" "),
+    queryTokens.slice(-2).join(" ")
+  ].filter(q => q.length >= 3))];
+  const found: { image: string; title: string; credit: string; score: number; id: string }[] = [];
+  for (const term of searches) {
+    const url = new URL("https://images-api.nasa.gov/search");
+    url.searchParams.set("q", term);
+    url.searchParams.set("media_type", "image");
+    url.searchParams.set("page_size", "40");
+    const response = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+    if (!response.ok) continue;
+    const payload = await response.json();
+    for (const item of payload.collection?.items || []) {
+      const data = item.data?.[0] || {};
+      const preview = item.links?.find((link: any) =>
+        link.rel === "preview" && typeof link.href === "string" &&
+        /^https:\/\/images-assets\.nasa\.gov\//i.test(link.href)
+      )?.href;
+      if (!preview || data.media_type !== "image" || !data.nasa_id) continue;
+      const keywords = Array.isArray(data.keywords) ? data.keywords.join(" ") : "";
+      const score = scoreText(String(data.title || ""), String(data.description || ""), keywords, queryTokens);
+      if (score >= Math.max(3, queryTokens.length * 2)) {
+        found.push({
+          image: preview, title: String(data.title || term),
+          credit: String(data.center || "NASA"), score, id: String(data.nasa_id)
+        });
+      }
+    }
+  }
+  return found;
+}
+
+async function commonsCandidates(query: string, queryTokens: string[]) {
+  const url = new URL("https://commons.wikimedia.org/w/api.php");
+  url.searchParams.set("action", "query");
+  url.searchParams.set("generator", "search");
+  url.searchParams.set("gsrsearch", "filetype:bitmap " + query + " NASA");
+  url.searchParams.set("gsrnamespace", "6");
+  url.searchParams.set("gsrlimit", "25");
+  url.searchParams.set("prop", "imageinfo");
+  url.searchParams.set("iiprop", "url|extmetadata");
+  url.searchParams.set("iiurlwidth", "1400");
+  url.searchParams.set("format", "json");
+  url.searchParams.set("origin", "*");
+  const response = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+  if (!response.ok) return [];
+  const payload = await response.json();
+  return Object.values(payload.query?.pages || {}).flatMap((page: any) => {
+    const info = page.imageinfo?.[0] || {};
+    const image = info.thumburl || info.url;
+    if (!image || !/^https:\/\/upload\.wikimedia\.org\//i.test(image)) return [];
+    const title = String(page.title || "").replace(/^File:/, "");
+    const metadata = info.extmetadata || {};
+    const credit = String(metadata.Artist?.value || metadata.Credit?.value || "Wikimedia Commons").replace(/<[^>]*>/g, "").slice(0, 180);
+    const score = scoreText(title, "", "", queryTokens);
+    return score >= Math.max(3, queryTokens.length * 2) ? [{ image, title, credit, score, id: title }] : [];
+  });
+}
+
+export async function GET(request: NextRequest) {
+  const original = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 180);
+  if (!original) return json({ images: [] }, 400);
   const translated = normalize(original);
-  const queryWords = words(original);
-  const terms = [...new Set([
-    translated,
-    queryWords.slice(0, 4).join(" "),
-    queryWords.slice(-3).join(" ")
-  ].filter(term => term.length >= 3))];
+  const queryTokens = tokens(original);
+  if (!queryTokens.length) return json({ images: [] }, 404);
 
   try {
-    let best: { image: string; title: string; nasaId: string; score: number } | null = null;
-    for (const term of terms) {
-      const searchUrl = new URL("https://images-api.nasa.gov/search");
-      searchUrl.searchParams.set("q", term);
-      searchUrl.searchParams.set("media_type", "image");
-      searchUrl.searchParams.set("page_size", "30");
-      const response = await fetch(searchUrl, {
-        signal: AbortSignal.timeout(9000),
-        headers: { Accept: "application/json" }
-      });
-      if (!response.ok) continue;
-      const payload = await response.json();
-      const candidates = (payload.collection?.items || [])
-        .filter((item: any) => item.data?.[0]?.media_type === "image" && item.data?.[0]?.nasa_id)
-        .map((item: any) => ({ item, score: relevanceScore(item, queryWords) }))
-        .filter((entry: any) => entry.score >= Math.max(3, Math.ceil(queryWords.length * 1.4)))
-        .sort((a: any, b: any) => b.score - a.score);
-
-      for (const entry of candidates.slice(0, 8)) {
-        const item = entry.item;
-        const preview = item.links?.find((link: any) =>
-          link.rel === "preview" && typeof link.href === "string" &&
-          /^https:\/\/images-assets\.nasa\.gov\//i.test(link.href)
-        )?.href;
-        if (preview) {
-          const candidate = {
-            image: preview,
-            title: item.data[0].title || term,
-            nasaId: item.data[0].nasa_id,
-            score: entry.score
-          };
-          if (!best || candidate.score > best.score) best = candidate;
-          break;
-        }
-      }
-      if (best && best.score >= queryWords.length * 2.5) break;
+    let candidates: { image: string; title: string; credit: string; score: number; id: string }[] = [];
+    try { candidates = await nasaCandidates(translated, queryTokens); } catch { /* try Commons below */ }
+    if (!candidates.length) {
+      try { candidates = await commonsCandidates(translated, queryTokens); } catch { /* graceful empty state */ }
     }
 
-    if (!best) {
-      return NextResponse.json({ image: null, query: translated }, {
-        status: 404,
-        headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" }
-      });
-    }
+    const unique = [...new Map(candidates.sort((a, b) => b.score - a.score).map(item => [item.image, item])).values()];
+    if (!unique.length) return json({ images: [], query: translated }, 404);
 
-    return NextResponse.json({
-      image: best.image,
-      title: best.title,
-      nasaId: best.nasaId
-    }, {
-      headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" }
+    const bestScore = unique[0].score;
+    const close = unique.filter(item => item.score >= bestScore - 2);
+    const offset = hash(original.toLowerCase()) % Math.max(1, close.length);
+    const ordered = [...close.slice(offset), ...close.slice(0, offset), ...unique.filter(item => !close.includes(item))];
+    return json({
+      images: ordered.slice(0, 5).map(({ image, title, credit }) => ({ image, title, credit })),
+      query: translated
     });
   } catch {
-    return NextResponse.json({ image: null, query: translated }, { status: 502 });
+    return json({ images: [], query: translated }, 502);
   }
 }
