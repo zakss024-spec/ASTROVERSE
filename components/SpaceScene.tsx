@@ -10,7 +10,8 @@ const maps = [
 const labels = ["Merkurius","Venus","Bumi","Mars","Jupiter","Saturnus","Uranus","Neptunus"];
 const base = "https://www.solarsystemscope.com/textures/download/";
 const radii = [2.0,2.8,3.7,4.7,6.2,7.6,9.0,10.4];
-const speeds = [.72,.52,.38,.29,.16,.12,.085,.06];
+const speeds = [.34,.25,.19,.145,.082,.061,.043,.031];
+const spinSpeeds = [.42,.18,.72,.68,.92,.78,.55,.59];
 
 export default function SpaceScene({ selected = 2, onSelect }: { selected?: number; onSelect?: (index:number)=>void }) {
   const mount = useRef<HTMLDivElement>(null);
@@ -46,24 +47,25 @@ export default function SpaceScene({ selected = 2, onSelect }: { selected?: numb
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.domElement.style.touchAction = "none";
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.capabilities.getMaxAnisotropy();
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0x7890b5, 0.58));
-    const sunLight = new THREE.PointLight(0xffd6a0, 165, 80, 1.2);
+    scene.add(new THREE.AmbientLight(0x71809b, 0.24));
+    const sunLight = new THREE.PointLight(0xffd6a0, 220, 100, 1.35);
     sunLight.position.set(0,0,0); scene.add(sunLight);
-    const fill = new THREE.DirectionalLight(0x8ebdff, 0.32);
+    const fill = new THREE.DirectionalLight(0x8ebdff, 0.12);
     fill.position.set(4, 8, 10); scene.add(fill);
 
     const loader = new THREE.TextureLoader();
     const sun = new THREE.Mesh(new THREE.SphereGeometry(1.05, 64, 64), new THREE.MeshBasicMaterial({ color: 0xffbd65 }));
     scene.add(sun);
-    loader.load(base+"2k_sun.jpg", texture => { texture.colorSpace=THREE.SRGBColorSpace; sun.material=new THREE.MeshBasicMaterial({map:texture}); }, undefined, () => {});
+    loader.load(base+"2k_sun.jpg", texture => { texture.colorSpace=THREE.SRGBColorSpace; texture.anisotropy=renderer.capabilities.getMaxAnisotropy(); sun.material=new THREE.MeshBasicMaterial({map:texture}); }, undefined, () => {});
     const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(1.35, 48, 48), new THREE.MeshBasicMaterial({ color: 0xffa34b, transparent: true, opacity: .11, side: THREE.BackSide }));
     scene.add(sunGlow);
 
-    const spheres: THREE.Mesh[] = [];
+    // Orbit guides follow the same XZ plane used by the planet positions.\n    const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x8295ad, transparent: true, opacity: 0.2 });\n    radii.forEach(radius => {\n      const points = Array.from({ length: 181 }, (_, index) => {\n        const angle = (index / 180) * Math.PI * 2;\n        return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius * 0.34);\n      });\n      const orbit = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), orbitMaterial);\n      scene.add(orbit);\n    });\n\n    const spheres: THREE.Mesh[] = [];
     const sizes = [.19,.28,.31,.24,.68,.58,.48,.46];
     maps.forEach((file, i) => {
       const geo = new THREE.SphereGeometry(sizes[i], 64, 48);
@@ -79,7 +81,7 @@ export default function SpaceScene({ selected = 2, onSelect }: { selected?: numb
       }, undefined, () => {});
       if (i === 5) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(.72,1.12,112), new THREE.MeshBasicMaterial({ color: 0xb9a47d, side: THREE.DoubleSide, transparent: true, opacity: .72 }));
-        ring.rotation.x = Math.PI / 2.35; mesh.add(ring); mesh.userData.ring=ring;
+        ring.rotation.x = Math.PI / 2.35;\n        ring.material = new THREE.MeshStandardMaterial({ color: 0xc7b28c, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: .68 });\n        mesh.add(ring); mesh.userData.ring=ring;
       }
     });
     const ray = new THREE.Raycaster();
@@ -119,18 +121,18 @@ export default function SpaceScene({ selected = 2, onSelect }: { selected?: numb
       if (!running) return;
       raf = requestAnimationFrame(animate);
       controls.update();
-      const t = clock.getElapsedTime();
+      const delta = Math.min(clock.getDelta(), 0.05);\n      const t = clock.elapsedTime;
       spheres.forEach((sphere, i) => {
         const phase = i * .47;
         const angle = t * speeds[i] + phase;
         sphere.position.set(Math.cos(angle)*radii[i], Math.sin(angle*.37+i)*.08, Math.sin(angle)*radii[i]*.34);
-        sphere.rotation.y += .0018 + i * .00018;
+        sphere.rotation.y += spinSpeeds[i] * delta;
         const active = selectedRef.current === i;
         const target = active ? 1.22 : 1;
         const scale = THREE.MathUtils.damp(sphere.scale.x,target,3.4,1/60);
         sphere.scale.setScalar(scale);
       });
-      sun.rotation.y += .0008;
+      sun.rotation.y += 0.025 * delta;
       renderer.render(scene,camera);
     };
     animate();
