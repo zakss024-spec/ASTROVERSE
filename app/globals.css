@@ -88,3 +88,41 @@ button,a{ -webkit-tap-highlight-color:transparent }
  html.lenis,html.lenis body{scroll-behavior:auto!important}
  .page-wrap,.reveal{will-change:auto}
 }
+
+
+/* Editorial history, archive reader and cinematic intro */
+.timeline-impact{font-size:10px!important;color:#8198ad!important;margin:8px 0 12px!important}
+.timeline-impact b{color:#c4d8e8;font-weight:600}
+.text-action{display:inline-flex;align-items:center;gap:8px;border:0;border-bottom:1px solid #8bdcf255;background:transparent;color:#a6e8f4;padding:7px 0 6px;font:9px 'DM Mono';letter-spacing:.7px;cursor:pointer;transition:color .2s,gap .2s}
+.text-action:hover{color:#fff;gap:12px}
+.archive-item{grid-template-columns:55px 1fr 32px}
+.archive-mark{color:#8bdcf2;padding-top:5px;display:flex;justify-content:center}
+.archive-item .text-action{margin-top:11px}
+.detail-backdrop{position:fixed;inset:0;z-index:40;background:rgba(1,5,12,.78);backdrop-filter:blur(14px);display:grid;place-items:center;padding:22px}
+.detail-dialog{width:min(720px,100%);max-height:min(82vh,780px);overflow:auto;border:1px solid #8bdcf244;background:linear-gradient(145deg,#111f31,#070d18 72%);box-shadow:0 28px 100px #000b;padding:clamp(22px,4vw,38px);position:relative}
+.detail-top{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.detail-top>span,.detail-reading small{font:8px 'DM Mono';letter-spacing:1.6px;color:#8cc8d8}
+.detail-top button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);background:#ffffff08;color:#c8d8e7;cursor:pointer}
+.detail-dialog h2{font:500 clamp(26px,4vw,39px)/1.15 'Space Grotesk';letter-spacing:-1.2px;margin:27px 0 15px;color:#edf6ff}
+.detail-dialog>p,.detail-reading p{font-size:12px;line-height:2;color:#a6b7ca;margin:0}
+.detail-reading{border-left:2px solid #83d6e5;padding:5px 0 5px 17px;margin:25px 0}
+.detail-reading p{margin-top:8px}
+.detail-source{display:inline-flex;text-decoration:none;align-items:center;gap:10px;margin-top:4px}
+.intro-screen{isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#193d59 0%,#0b192b 27%,#050b16 62%,#02050b 100%)}
+.intro-screen:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 15%,#8bdcf20a 50%,transparent 82%);transform:translateX(-100%);animation:intro-sweep 2.6s .2s ease-in-out infinite}
+.intro-stars{opacity:.82;background-size:220px 190px,260px 230px,310px 270px;animation:star-drift 34s linear infinite,star-pulse 3.8s ease-in-out infinite alternate}
+.intro-orbit{width:204px;height:204px;top:calc(50% - 184px);border-color:#a8e9ff50;box-shadow:0 0 65px #65b9dc16,inset 0 0 50px #65b9dc0c;animation:spin 13s linear infinite}
+.intro-orbit:before{inset:31px -24px;transform:rotate(58deg);border-color:#b8d9ff35}
+.intro-orbit span{width:9px;height:9px;box-shadow:0 0 22px #9ce8ff,0 0 42px #9ce8ff75}
+.intro-core{top:calc(50% - 82px);width:74px;height:74px;border:1px solid #bceeff70;box-shadow:0 0 35px #4d9bc65c,0 0 90px #4d9bc62a;animation:core-breathe 3.4s ease-in-out infinite}
+.intro-overline{margin-top:18px;letter-spacing:4px}
+.intro-screen h1{text-shadow:0 5px 35px #8bdcf21b}
+.intro-sub{letter-spacing:1.5px}
+.intro-progress{width:190px;height:2px;background:#ffffff18}
+.intro-progress i{background:linear-gradient(90deg,#4e94bd,#c2f5ff);box-shadow:0 0 14px #9ceaff}
+.intro-credit{letter-spacing:5px}
+@keyframes intro-sweep{0%,100%{transform:translateX(-100%)}65%{transform:translateX(100%)}}
+@keyframes star-pulse{from{opacity:.48}to{opacity:.9}}
+@keyframes core-breathe{0%,100%{transform:scale(.96);box-shadow:0 0 35px #4d9bc65c,0 0 90px #4d9bc62a}50%{transform:scale(1.04);box-shadow:0 0 48px #4d9bc680,0 0 110px #4d9bc644}}
+@media(max-width:700px){.detail-backdrop{padding:12px}.detail-dialog{max-height:88vh;padding:22px 19px}.archive-mark{display:none}.archive-item{grid-template-columns:30px 1fr}.intro-orbit{width:165px;height:165px;top:calc(50% - 162px)}.intro-core{top:calc(50% - 69px)}}
+@media(prefers-reduced-motion:reduce){.intro-screen:before,.intro-stars,.intro-orbit,.intro-core{animation:none!important}}
