@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { motion, AnimatePresence } from "motion/react";
 import { Activity, ArrowDownRight, ArrowRight, BookOpen, ChevronDown, CircleHelp, Compass, ExternalLink, FileText, Globe2, Menu, Orbit, Rocket, Search, Send, ShieldCheck, Star, Telescope, X, CheckCircle2, Clock3 } from "lucide-react";
@@ -63,16 +64,60 @@ export default function Home() {
  const [reports,setReports]=useState<any[]>([]);
  const [adminLoading,setAdminLoading]=useState(false);
  const mainRef=useRef<HTMLElement>(null);
+ const lenisRef=useRef<Lenis|null>(null);
  const filtered=useMemo(()=>lessons.filter(x=>(x.title+" "+x.desc+" "+x.tag).toLowerCase().includes(search.toLowerCase())),[search]);
 
  useEffect(()=>{
-   const timer=window.setTimeout(()=>setLoading(false),2450);
-   const lenis=new Lenis({duration:1.08,smoothWheel:true,gestureOrientation:"vertical"});
-   let raf=0; const tick=(time:number)=>{lenis.raf(time);raf=requestAnimationFrame(tick)}; raf=requestAnimationFrame(tick);
-   const ctx=gsap.context(()=>{gsap.fromTo(".hero-copy > *",{y:22,opacity:0},{y:0,opacity:1,duration:.85,stagger:.09,ease:"power3.out",delay:2.25});},mainRef);
-   return ()=>{clearTimeout(timer);cancelAnimationFrame(raf);lenis.destroy();ctx.revert()};
+   gsap.registerPlugin(ScrollTrigger);
+   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const timer=window.setTimeout(()=>setLoading(false),reduceMotion?350:2100);
+   if(reduceMotion) return ()=>clearTimeout(timer);
+
+   const lenis=new Lenis({
+     duration:1.18,
+     easing:(t:number)=>Math.min(1,1.001-Math.pow(2,-10*t)),
+     smoothWheel:true,
+     syncTouch:false,
+     wheelMultiplier:.82,
+     touchMultiplier:1.15,
+     gestureOrientation:"vertical"
+   });
+   lenisRef.current=lenis;
+   lenis.on("scroll",ScrollTrigger.update);
+   const ticker=(time:number)=>lenis.raf(time*1000);
+   gsap.ticker.add(ticker);
+   gsap.ticker.lagSmoothing(0);
+
+   const ctx=gsap.context(()=>{
+     gsap.fromTo(".hero-copy > *",
+       {y:30,opacity:0,filter:"blur(7px)"},
+       {y:0,opacity:1,filter:"blur(0px)",duration:1.05,stagger:.11,ease:"power4.out",delay:1.85,clearProps:"filter"}
+     );
+   },mainRef);
+   return ()=>{
+     clearTimeout(timer);
+     gsap.ticker.remove(ticker);
+     lenis.off("scroll",ScrollTrigger.update);
+     lenis.destroy();
+     lenisRef.current=null;
+     ScrollTrigger.getAll().forEach(trigger=>trigger.kill());
+     ctx.revert();
+   };
  },[]);
- useEffect(()=>{if(!loading){gsap.fromTo(".reveal",{y:20,opacity:0},{y:0,opacity:1,duration:.7,stagger:.07,ease:"power2.out",clearProps:"all"});}},[active,loading]);
+ useEffect(()=>{
+   if(loading || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+   const ctx=gsap.context(()=>{
+     const items=gsap.utils.toArray<HTMLElement>(".page-wrap .reveal");
+     items.forEach((item,index)=>{
+       gsap.fromTo(item,{y:26,opacity:0,filter:"blur(5px)"},{
+         y:0,opacity:1,filter:"blur(0px)",duration:.85,delay:index<2?.08:0,
+         ease:"power3.out",clearProps:"filter",
+         scrollTrigger:{trigger:item,start:"top 91%",once:true}
+       });
+     });
+   },mainRef);
+   return ()=>ctx.revert();
+ },[active,lesson,loading]);
  useEffect(()=>{fetch("/api/rating").then(r=>r.json()).then(d=>setRatingStats(d)).catch(()=>{});},[]);
  useEffect(()=>{
    const params=new URLSearchParams(window.location.search);
@@ -97,7 +142,7 @@ export default function Home() {
  async function logoutGoogle(){const supabase=createSupabaseBrowserClient();await supabase.auth.signOut();setAdminLogged(false);setReports([]);setAdminError("");}
  async function loadReports(){setAdminLoading(true);const r=await fetch("/api/admin/reports");const d=await r.json();if(r.ok)setReports(d.reports||[]);else setAdminError(d.error);setAdminLoading(false);}
  async function updateReport(id:number,status:string){const r=await fetch("/api/admin/reports",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});if(r.ok)loadReports();else{const d=await r.json();setAdminError(d.error);}}
- function go(id:Section){setActive(id);setMobile(false);setLesson(null);window.scrollTo({top:0,behavior:"smooth"});}
+ function go(id:Section){setActive(id);setMobile(false);setLesson(null);if(lenisRef.current)lenisRef.current.scrollTo(0,{duration:1.05,easing:(t:number)=>Math.min(1,1.001-Math.pow(2,-10*t))});else window.scrollTo({top:0,behavior:"smooth"});}
 
  return <main ref={mainRef} className="app-shell">
   <AnimatePresence>{loading&&<motion.div className="intro-screen" initial={{opacity:1}} exit={{opacity:0,transition:{duration:.65}}}><div className="intro-stars"></div><div className="intro-orbit"><span></span></div><div className="intro-core"><Orbit size={26}/></div><p className="intro-overline">AN EXPLORATION BEGINS</p><h1>Selamat Datang Di <em>ASTROVERSE</em></h1><p className="intro-sub">Menjelajahi Pengetahuan Luar Angkasa</p><div className="intro-progress"><i/></div><span className="intro-credit">ZAKSS</span></motion.div>}</AnimatePresence>
