@@ -41,7 +41,8 @@ const archives = [
  {title:"Apollo Lunar Surface Journal & Flight Journal",type:"Jurnal sejarah misi",desc:"Catatan terperinci aktivitas astronaut di Bulan dan rangkaian penerbangan Apollo, disertai foto serta dokumen pendukung.",url:"https://www.nasa.gov/history/alsj-and-afj/"},
  {title:"NASA History Publications",type:"Buku dan laporan sejarah",desc:"Katalog publikasi resmi NASA, termasuk kronologi Project Mercury, Gemini, dan sejarah program Apollo.",url:"https://www.nasa.gov/history/history-publications-and-resources/nasa-history-series/"},
  {title:"NASA Archives Research Guide",type:"Panduan arsip resmi",desc:"Panduan untuk menelusuri koleksi arsip, dokumen kelembagaan, dan sumber sejarah NASA.",url:"https://www.nasa.gov/archives/research/"},
- {title:"JPL Planetary Maps",type:"Peta permukaan planet",desc:"Peta planet yang dibuat JPL/Caltech dari citra multispektral misi antariksa; sejumlah peta disesuaikan untuk visualisasi.",url:"https://space.jpl.nasa.gov/tmaps/"}
+ {title:"JPL Planetary Maps",type:"Peta permukaan planet",desc:"Peta planet yang dibuat JPL/Caltech dari citra multispektral misi antariksa; sejumlah peta disesuaikan untuk visualisasi.",url:"https://space.jpl.nasa.gov/tmaps/"},
+ {title:"Peta tekstur planet — Solar System Scope",type:"Sumber tekstur visual · CC BY 4.0",desc:"Peta tekstur planet yang dikembangkan Solar System Scope (INOVE) berdasarkan data astronomi dan misi antariksa. Gunakan atribusi sesuai lisensi CC BY 4.0.",url:"https://www.solarsystemscope.com/textures/"}
 ];
 export default function Home() {
  const [active,setActive]=useState<Section>("home");
