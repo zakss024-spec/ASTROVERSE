@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
       if (!assetResponse.ok) continue;
       const asset = await assetResponse.json();
       const files: string[] = asset.collection?.items || [];
-      const image = files.find((url: string) => /~large\\.(jpg|jpeg|png)$/i.test(url))
-        || files.find((url: string) => /\\.(jpg|jpeg|png)$/i.test(url) && !/thumb/i.test(url));
+      const image = files.find((url: string) => /~large\.(jpg|jpeg|png)$/i.test(url))
+        || files.find((url: string) => /\.(jpg|jpeg|png)$/i.test(url) && !/thumb/i.test(url));
       if (image) return NextResponse.json({ image, title: item.data[0].title || query, nasaId: item.data[0].nasa_id });
     }
     return NextResponse.json({ image: null }, { status: 404 });
