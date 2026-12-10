@@ -218,3 +218,74 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .lesson-glossary>div p{margin:0;color:#aebdcb;font-size:13px;line-height:1.7}
 .lesson-navigation{display:flex;justify-content:space-between;gap:12px;max-width:780px;margin:28px auto 8px}
 @media(max-width:600px){.learn-progress-note{align-items:flex-start;font-size:12px}.lesson-reading-head{padding-top:16px}.lesson-lead{font-size:15px}.lesson-chapter{padding:26px 0}.lesson-chapter p{font-size:14px;line-height:1.85}.lesson-takeaways,.lesson-glossary{padding:18px}.lesson-glossary>div{grid-template-columns:1fr;gap:4px}.lesson-navigation{flex-direction:column}.lesson-navigation button{width:100%;justify-content:center}}
+
+
+/* Visual direction: quiet observatory, not a glowing template */
+:root{
+  --bg:#080d13;
+  --panel:#101820;
+  --line:rgba(170,190,207,.14);
+  --muted:#9aa8b5;
+  --text:#e6edf2;
+  --cyan:#a8c7d2;
+  --gold:#c9b99a;
+}
+html,body{background:#080d13!important}
+.app-shell{
+  background:#080d13!important;
+  background-image:linear-gradient(180deg,#0b1118 0%,#080d13 48%,#090e14 100%)!important;
+}
+.main-area{background:transparent}
+.topbar{background:#0a1017!important;border-bottom-color:#ffffff16}
+.content{position:relative}
+.hero{border-bottom-color:#ffffff18}
+.hero-visual:before{display:none}
+.hero-orbit{display:none}
+.hero-earth{
+  box-shadow:inset -34px -18px 44px #02060bd9, inset 8px 0 18px #d4e9f31c;
+}
+.hero-moon{box-shadow:none;background:radial-gradient(circle at 32% 28%,#d8d9d5,#66717a 82%)}
+.feature-tile,.lesson-card{
+  background:#0e161f!important;
+  border:1px solid #ffffff19!important;
+  box-shadow:none!important;
+}
+.feature-tile:hover,.lesson-card:hover{
+  border-color:#9dbac6!important;
+  transform:translateY(-1px);
+}
+.search-box,.feedback-form,.admin-panel,.rating-summary,.lesson-takeaways,.lesson-glossary{
+  background:#0e161f!important;
+  box-shadow:none!important;
+}
+.planet-row button,.planet-picker button{
+  background:#0e161f!important;
+}
+.detail-dialog{
+  background:#0d151e!important;
+  box-shadow:0 18px 60px #0008!important;
+  border-color:#ffffff22!important;
+}
+.detail-backdrop{background:#02060bcc!important;backdrop-filter:blur(5px)!important}
+.lesson-cover img,.lesson-chapter figure img{border-radius:3px}
+.lesson-reading{border-left:0;padding-left:0}
+.lesson-reading-head{border-bottom-color:#ffffff1c}
+.lesson-chapter{border-bottom-color:#ffffff15}
+.intro-screen{
+  background:#080d13!important;
+}
+.intro-earth-scene{filter:none}
+.intro-earth-globe{
+  box-shadow:inset -30px -8px 38px #010711d9,inset 9px 0 18px #a7e7ff20;
+}
+.intro-earth-light{display:none}
+.intro-earth-orbit{border-color:#a4c0ce24;box-shadow:none}
+.intro-earth-orbit:after{box-shadow:0 0 7px 2px #9edfff55}
+.eyebrow,.hero-kicker{color:#9aaeba}
+.hero h1 em,.section-heading h2 em,.page-title em{color:#b3d0d9}
+.primary-btn{background:#b7d0d8;border-color:#b7d0d8;color:#101820}
+.primary-btn:hover{background:#d2e0e4}
+.ghost-btn{background:transparent}
+@media(prefers-reduced-motion:reduce){
+ .feature-tile:hover,.lesson-card:hover{transform:none}
+}
