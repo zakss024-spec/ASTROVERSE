@@ -15,7 +15,7 @@ export default function NasaImage({ query, fallback, alt, className = "", loadin
     setSourceIndex(0);
     setSearching(true);
 
-    fetch("/api/space-image?q=" + encodeURIComponent(query) + "&v=3", {
+    fetch("/api/space-image?q=" + encodeURIComponent(query) + "&v=4", {
       signal: controller.signal,
       cache: "no-store"
     })
@@ -25,7 +25,9 @@ export default function NasaImage({ query, fallback, alt, className = "", loadin
         const remote = Array.isArray(data.images)
           ? data.images.map((item: { image?: string }) => item.image).filter((url: unknown): url is string => typeof url === "string" && /^https:\/\//i.test(url))
           : [];
-        const combined = [...new Set([...remote, ...(fallback ? [fallback] : [])])];
+        // NASA previews are small thumbnails; try the sharper "medium" rendition first and keep the thumbnail as backup.
+        const sharper = remote.flatMap((url: string) => /~thumb\.jpg$/i.test(url) ? [url.replace(/~thumb\.jpg$/i, "~medium.jpg"), url] : [url]);
+        const combined = [...new Set([...sharper, ...(fallback ? [fallback] : [])])];
         if (combined.length) {
           setSources(combined);
           setSourceIndex(0);
