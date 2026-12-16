@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./visual-refresh.css";
 
 export const metadata: Metadata = {
   title: "ASTROVERSE — Menjelajahi Pengetahuan Luar Angkasa",
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050811",
+  themeColor: "#070b10",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode> }) {
   return <html lang="id"><body>{children}</body></html>;
 }
